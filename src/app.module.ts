@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
-import { PokemonController } from './presentation/rest/pokemon.controller';
+import { PokemonController } from './presentation/rest/controllers/pokemon.controller';
 import { FindPokemonUseCase } from './application/use-cases/find-pokemon.usecase';
 import { POKEMON_REPOSITORY } from './application/ports/pokemon.repository.token';
 import { HttpPokemonRepository } from './infrastructure/http-pokemon.repository';
