@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 
 import { Pokemon } from '../domain/pokemon';
 import { PokemonRepository } from '../application/ports/pokemon.repository';
+import { PokemonNotFoundError } from '../domain/exceptions/pokemon-not-found.error';
 
 @Injectable()
 export class HttpPokemonRepository implements PokemonRepository {
@@ -36,7 +37,7 @@ export class HttpPokemonRepository implements PokemonRepository {
       // Validación: verificar que types es un array
       const rawTypes = response.data.types ?? [];
       if (!Array.isArray(rawTypes)) {
-        throw new Error('Pokemon types must be an array');
+        throw new Error('Pokemon types must be an array'); // Error técnico
       }
 
       const types = rawTypes
@@ -44,16 +45,11 @@ export class HttpPokemonRepository implements PokemonRepository {
         .filter(Boolean)
         .filter((type): type is string => typeof type === 'string');
 
-      // Validación: verificar que al menos hay un tipo válido
-      if (types.length === 0) {
-        throw new Error('Pokemon must have at least one valid type');
-      }
-
       return Pokemon.create(pokemonName, types);
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 404)
-          throw new Error('Pokemon not found');
+          throw new PokemonNotFoundError(name);
         throw new Error('Failed to fetch pokemon');
       }
       throw error instanceof Error

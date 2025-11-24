@@ -11,7 +11,6 @@ export class FindPokemonUseCase {
   ) {}
 
   async execute(rawName: string): Promise<Pokemon> {
-    if (!rawName?.trim()) throw new Error('Name is required');
     const name = rawName.toLowerCase();
     return await this.pokemonRepository.findByName(name);
   }

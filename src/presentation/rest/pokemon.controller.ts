@@ -9,6 +9,7 @@ import {
 import { PokemonResponseDto } from './pokemon-response.dto';
 import { FindPokemonUseCase } from '../../application/use-cases/find-pokemon.usecase';
 import { FindPokemonParamsDto } from './find-pokemon-params.dto';
+import { PokemonNotFoundError } from '../../domain/exceptions/pokemon-not-found.error';
 
 @Controller('pokemon')
 export class PokemonController {
@@ -25,11 +26,11 @@ export class PokemonController {
         types: pokemon.types,
       };
     } catch (error) {
+      if (error instanceof PokemonNotFoundError) {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
       const message = error instanceof Error ? error.message : 'Unknown error';
-      const status = message.includes('not found')
-        ? HttpStatus.NOT_FOUND
-        : HttpStatus.BAD_REQUEST;
-      throw new HttpException(message, status);
+      throw new HttpException(message, HttpStatus.BAD_REQUEST);
     }
   }
 }
